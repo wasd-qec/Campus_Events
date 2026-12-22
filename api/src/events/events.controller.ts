@@ -9,8 +9,13 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
+  ParseFilePipeBuilder
 } from '@nestjs/common';
+import { ApiBody, ApiConsumes } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { EventsService } from './events.service.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
@@ -27,7 +32,7 @@ export const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
 @ApiTags('Events')
 @Controller('events')
 export class EventsController {
-  constructor(private readonly events: EventsService) {}
+  constructor(private readonly events: EventsService) { }
 
   @Get()
   findAll(@Query() query: ListEventsQuery) {
@@ -77,4 +82,46 @@ export class EventsController {
   // - @UploadedFile() with a ParseFilePipeBuilder that only accepts PNG, JPEG and WebP
   // - then this.events.setImage(id, file, user)
   // Add @ApiConsumes('multipart/form-data') and @ApiBody so /docs shows a file picker.
+
+  //Swagger
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { image: { type: 'string', format: 'binary' } },
+    },
+  })
+
+  @Post(':id/image')
+  @ApiBearerAuth()
+  @HttpCode(201)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseInterceptors(FileInterceptor('image', { limits: { fileSize: MAX_IMAGE_BYTES, files: 1 } }))
+  @Roles(['ORGANISER'])
+  uploadImage(
+    @Param('id', ParseIntPipe) id: number,
+    @UploadedFile(
+      new ParseFilePipeBuilder()
+        .addFileTypeValidator({
+          fileType: /^image\/(png|jpeg|webp)$/
+        })
+        .build({ errorHttpStatusCode: 400 }),
+    )
+    file: Express.Multer.File,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.events.setImage(id, file, user);
+  }
+
+
+
+
+
+
+
+
+
+
+
+
 }
