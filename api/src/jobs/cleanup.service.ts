@@ -18,15 +18,23 @@ export class CleanupService {
     @Inject(PRINT_OPTIONS) private readonly options: PrintOptions,
   ) {}
 
-  // TODO E: a scheduled job.
-  //  - decorate it with @Cron(CronExpression.EVERY_MINUTE)
-  //  - cutoff = now minus this.options.keepFinishedMinutes minutes (in milliseconds: MINUTE)
-  //  - remove (this.store.remove) every job whose status is in FINISHED and whose
-  //    finishedAt is at or before the cutoff; store.remove() announces "removed"
-  //  - log how many were removed (only when there were some) and return that number
-  // "now" is a parameter so a test can choose the time. @Cron calls it with none.
+  @Cron(CronExpression.EVERY_MINUTE)
   removeFinished(now = new Date()): number {
-    void now;
-    return 0;
+    const cutoff = now.getTime() - this.options.keepFinishedMinutes * MINUTE;
+    let removed = 0;
+    for (const job of this.store.all()) {
+      if (
+        FINISHED.includes(job.status) &&
+        job.finishedAt !== null &&
+        job.finishedAt.getTime() <= cutoff
+      ) {
+        this.store.remove(job.id);
+        removed += 1;
+      }
+    }
+    if (removed > 0) {
+      this.logger.log(`Removed ${removed} finished print job(s)`);
+    }
+    return removed;
   }
 }
