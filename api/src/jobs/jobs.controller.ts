@@ -65,8 +65,14 @@ export class JobsController {
     return snapshot;
   }
 
-  // TODO F (stretch): DELETE /jobs/:id cancels a job that has not started printing.
-  //  204 No Content if it is queued (this.store.remove(id)); 404 if there is no such job;
-  //  409 Conflict (ConflictException) if it is printing, retrying, done or failed.
-  //  The Cancel button in the Vue app already calls this route.
+  @Delete(':id')
+  @HttpCode(204)
+  cancel(@Param('id', ParseIntPipe) id: number): void {
+    const job = this.store.get(id);
+    if (!job) throw new NotFoundException(`No print job ${id}`);
+    if (job.status !== 'queued') {
+      throw new ConflictException(`Cannot cancel job ${id} with status ${job.status}`);
+    }
+    this.store.remove(id);
+  }
 }
