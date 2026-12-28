@@ -35,10 +35,10 @@ export class JobsController {
     return this.store.all();
   }
 
-  // TODO C2: Server-Sent Events on GET /jobs/stream:
-  //   @Sse('stream')
-  //   stream(): Observable<MessageEvent> { return this.events.stream(); }
-  // Put it HERE, before ':id', or "stream" would be read as an id.
+  @Sse('stream')
+  stream(): Observable<MessageEvent> {
+    return this.events.stream();
+  }
 
   @Get(':id')
   get(@Param('id', ParseIntPipe) id: number): PrintJob {
