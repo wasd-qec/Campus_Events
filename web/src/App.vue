@@ -19,8 +19,9 @@ function logout() {
 </script>
 
 <template>
+  <a href="#main" class="skip-link">Skip to main content</a>
   <header class="top">
-    <nav>
+    <nav aria-label="Main">
       <RouterLink to="/" class="brand">Campus Events</RouterLink>
       <RouterLink v-if="isLoggedIn" to="/my-bookings">My bookings<span v-if="totalSeats"> ({{ totalSeats }})</span></RouterLink>
       <RouterLink v-if="isOrganiser" to="/events/new">New event</RouterLink>
@@ -33,13 +34,15 @@ function logout() {
       <RouterLink v-else to="/login">Log in</RouterLink>
     </div>
   </header>
-  <main>
+  <main id="main">
     <RouterView />
   </main>
   <NotificationToasts />
 </template>
 
 <style scoped>
+.skip-link { position: absolute; left: -9999px; top: 0; background: #1d5fa7; color: white; padding: 8px 12px; z-index: 20; }
+.skip-link:focus { left: 8px; top: 8px; }
 .top { background: #1b1b1f; color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 nav { display: flex; gap: 16px; align-items: center; }
 nav a, .user a { color: #e5e7eb; text-decoration: none; }

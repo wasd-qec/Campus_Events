@@ -55,6 +55,6 @@ async function onCancel(b: Booking) {
 .empty { padding: 32px; text-align: center; background: white; border-radius: 10px; }
 .list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .list li { background: white; border-radius: 10px; padding: 12px 16px; display: flex; gap: 16px; align-items: center; }
-.list li span { flex: 1; color: #6b7280; }
-.secondary { background: #d73a49; }
+.list li span { flex: 1; color: #4b5563; }
+.secondary { background: #b91c1c; }
 </style>

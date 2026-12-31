@@ -84,6 +84,6 @@ watch(searchText, value => {
 .notice { background: #fff8c5; padding: 8px 12px; border-radius: 6px; }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; }
 .filters input { flex: 1; min-width: 200px; }
-.count { color: #6b7280; }
+.count { color: #4b5563; }
 .empty { padding: 32px; text-align: center; background: white; border-radius: 10px; }
 </style>

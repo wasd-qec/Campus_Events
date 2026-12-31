@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { computed, nextTick, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { hasErrors, validateLogin, validateRegister } from "../validation";
@@ -11,6 +11,7 @@ const router = useRouter();
 // One page for both: "Log in" and "Create an account"
 const mode = ref<"login" | "register">("login");
 const form = reactive({ name: "", email: "", password: "" });
+const formEl = ref<HTMLFormElement | null>(null);
 const submitted = ref(false);
 const pending = ref(false);
 const serverError = ref<string | null>(null);
@@ -28,7 +29,11 @@ function switchMode() {
 async function onSubmit() {
   submitted.value = true;
   serverError.value = null;
-  if (hasErrors(errors.value)) return;
+  if (hasErrors(errors.value)) {
+    await nextTick();
+    formEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    return;
+  }
   pending.value = true;
   try {
     const credentials = { email: form.email.trim(), password: form.password };
@@ -53,20 +58,33 @@ async function onSubmit() {
     <p v-if="route.query.redirect" class="hint">Please log in to continue.</p>
     <p v-if="serverError" class="error" role="alert">{{ serverError }}</p>
 
-    <form novalidate @submit.prevent="onSubmit">
+    <form ref="formEl" novalidate @submit.prevent="onSubmit">
       <template v-if="mode === 'register'">
         <label>
           Name
-          <input v-model="form.name" name="name" autocomplete="name" />
+          <input
+            v-model="form.name"
+            name="name"
+            autocomplete="name"
+            :aria-invalid="submitted && errors.name ? 'true' : undefined"
+            :aria-describedby="submitted && errors.name ? 'login-name-error' : undefined"
+          />
         </label>
-        <p v-if="submitted && errors.name" class="error">{{ errors.name }}</p>
+        <p v-if="submitted && errors.name" id="login-name-error" class="error">{{ errors.name }}</p>
       </template>
 
       <label>
         Email
-        <input v-model="form.email" name="email" type="email" autocomplete="email" />
+        <input
+          v-model="form.email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          :aria-invalid="submitted && errors.email ? 'true' : undefined"
+          :aria-describedby="submitted && errors.email ? 'login-email-error' : undefined"
+        />
       </label>
-      <p v-if="submitted && errors.email" class="error">{{ errors.email }}</p>
+      <p v-if="submitted && errors.email" id="login-email-error" class="error">{{ errors.email }}</p>
 
       <label>
         Password
@@ -75,9 +93,11 @@ async function onSubmit() {
           name="password"
           type="password"
           :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
+          :aria-invalid="submitted && errors.password ? 'true' : undefined"
+          :aria-describedby="submitted && errors.password ? 'login-password-error' : undefined"
         />
       </label>
-      <p v-if="submitted && errors.password" class="error">{{ errors.password }}</p>
+      <p v-if="submitted && errors.password" id="login-password-error" class="error">{{ errors.password }}</p>
 
       <button type="submit" :disabled="pending">
         {{ pending ? "Please wait..." : mode === "login" ? "Log in" : "Create account" }}
@@ -94,8 +114,8 @@ async function onSubmit() {
 .card { background: white; border-radius: 10px; padding: 24px; max-width: 400px; margin: 24px auto; }
 form { display: flex; flex-direction: column; gap: 8px; }
 label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
-.error { color: #d73a49; margin: 0; font-size: 0.9rem; }
-.hint { color: #6b7280; }
+.error { color: #b91c1c; margin: 0; font-size: 0.9rem; }
+.hint { color: #4b5563; }
 form button { align-self: flex-start; margin-top: 8px; }
-.link { background: none; color: #3178c6; padding: 0; margin-top: 16px; }
+.link { background: none; color: #1d5fa7; padding: 0; margin-top: 16px; }
 </style>

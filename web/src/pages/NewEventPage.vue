@@ -31,5 +31,5 @@ async function onSubmit(input: EventInput) {
 </template>
 
 <style scoped>
-.error { color: #d73a49; font-weight: 600; }
+.error { color: #b91c1c; font-weight: 600; }
 </style>

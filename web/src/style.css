@@ -8,7 +8,8 @@ main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
 h1 { margin: 0 0 4px; }
 button {
   font: inherit; padding: 6px 14px; border-radius: 6px; border: 0;
-  background: #3178c6; color: white; cursor: pointer;
+  background: #1d5fa7; color: white; cursor: pointer;
 }
-button:disabled { background: #9ca3af; cursor: not-allowed; }
+button:disabled { background: #59606c; cursor: not-allowed; }
+:focus-visible { outline: 2px solid #1d5fa7; outline-offset: 2px; }
 input, select { font: inherit; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; }

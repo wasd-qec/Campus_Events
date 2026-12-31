@@ -1,26 +1,23 @@
+import { nextTick } from "vue";
 import { createRouter, createWebHistory, type RouterHistory } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import EventsPage from "../pages/EventsPage.vue";
-import LoginPage from "../pages/LoginPage.vue";
-import NewEventPage from "../pages/NewEventPage.vue";
-import EventDetailPage from "../pages/EventDetailPage.vue";
-import MyBookingsPage from "../pages/MyBookingsPage.vue";
-import NotFoundPage from "../pages/NotFoundPage.vue";
 
 declare module "vue-router" {
   interface RouteMeta {
     requiresAuth?: boolean;
     organiserOnly?: boolean;
+    title?: string;
   }
 }
 
 export const routes = [
-  { path: "/", name: "events", component: EventsPage },
-  { path: "/login", name: "login", component: LoginPage },
-  { path: "/events/new", name: "event-new", component: NewEventPage, meta: { requiresAuth: true, organiserOnly: true } },
-  { path: "/events/:id(\\d+)", name: "event-detail", component: EventDetailPage, props: true },
-  { path: "/my-bookings", name: "my-bookings", component: MyBookingsPage, meta: { requiresAuth: true } },
-  { path: "/:pathMatch(.*)*", name: "not-found", component: NotFoundPage },
+  { path: "/", name: "events", component: EventsPage, meta: { title: "Upcoming events" } },
+  { path: "/login", name: "login", component: () => import("../pages/LoginPage.vue"), meta: { title: "Log in" } },
+  { path: "/events/new", name: "event-new", component: () => import("../pages/NewEventPage.vue"), meta: { requiresAuth: true, organiserOnly: true, title: "New event" } },
+  { path: "/events/:id(\\d+)", name: "event-detail", component: () => import("../pages/EventDetailPage.vue"), props: true, meta: { title: "Event" } },
+  { path: "/my-bookings", name: "my-bookings", component: () => import("../pages/MyBookingsPage.vue"), meta: { requiresAuth: true, title: "My bookings" } },
+  { path: "/:pathMatch(.*)*", name: "not-found", component: () => import("../pages/NotFoundPage.vue"), meta: { title: "Page not found" } },
 ];
 
 export function makeRouter(history: RouterHistory = createWebHistory()) {
@@ -35,6 +32,19 @@ export function makeRouter(history: RouterHistory = createWebHistory()) {
     }
     if (to.meta.organiserOnly && !auth.isOrganiser) {
       return { name: "events", query: { denied: "1" } };
+    }
+  });
+
+  router.afterEach((to, from) => {
+    document.title = to.meta.title ? `${to.meta.title} · Campus Events` : "Campus Events";
+    if (from.matched.length > 0) {
+      void nextTick(() => {
+        const h1 = document.querySelector<HTMLElement>("main h1");
+        if (h1) {
+          h1.tabIndex = -1;
+          h1.focus();
+        }
+      });
     }
   });
 

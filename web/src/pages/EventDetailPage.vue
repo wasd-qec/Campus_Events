@@ -39,6 +39,9 @@ async function load() {
 }
 // The same component is reused when only the :id changes, so watch it
 watch(eventId, load, { immediate: true });
+watch(event, e => {
+  if (e) document.title = `${e.title} · Campus Events`;
+}, { immediate: true });
 
 async function onBook(input: BookingInput) {
   if (!event.value) return;
@@ -87,10 +90,10 @@ async function onBook(input: BookingInput) {
 
 <style scoped>
 .detail { background: white; border-radius: 10px; padding: 24px; margin-top: 12px; }
-.category { text-transform: uppercase; font-size: 0.75rem; color: #3178c6; margin: 0; }
+.category { text-transform: uppercase; font-size: 0.75rem; color: #1d5fa7; margin: 0; }
 h1 { margin: 4px 0; }
-.meta { color: #6b7280; }
+.meta { color: #4b5563; }
 .picture { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 8px; }
 .description { white-space: pre-line; }
-.error, .badge { color: #d73a49; font-weight: 600; }
+.error, .badge { color: #b91c1c; font-weight: 600; }
 </style>
