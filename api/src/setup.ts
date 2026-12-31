@@ -49,8 +49,8 @@ export function configureApp(app: NestExpressApplication) {
     prefix: '/uploads/',
     index: false,
     dotfiles: 'deny',
-    // TODO P3: a picture never changes under the same name. Let browsers keep it for a year
-    // (serve-static options: maxAge and immutable)
+    maxAge: '365d',
+    immutable: true,
   });
 
   // API documentation generated from the controllers and DTOs: /docs (and /docs-json)
